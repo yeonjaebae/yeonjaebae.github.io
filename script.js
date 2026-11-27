@@ -126,28 +126,64 @@ if (gallery) {
 }
 
 // PROJECT 메뉴
-// 마우스 기기: CSS :hover로 펼침 (JS 불필요)
+// 마우스 기기: CSS :hover로 펼침. 공연/영화에 마우스가 있는 동안 헤더 아래 여백을
+//   제목 줄 높이만큼 벌려서 썸네일과 겹치지 않게 함 (평소·PROJECT만 올렸을 땐 좁게)
 // 터치 기기: PROJECT 탭 → 공연/영화, 공연 탭 → 제목 목록, 한 번 더 탭 → 공연 페이지로 이동
 const menu = document.querySelector('.menu');
 if (menu) {
   const btn = menu.querySelector('.menu-btn');
   const cats = menu.querySelectorAll('.menu-cat');
+  const subs = menu.querySelectorAll('.menu-sub');
+  const header = document.querySelector('.site-header');
   const isTouch = () => window.matchMedia('(hover: none)').matches;
 
-  const header = document.querySelector('.site-header');
+  // 제목 줄 높이 재기 (숨겨진 상태에서도 잴 수 있게 잠깐 보이지 않게 펼쳐서)
+  const subHeight = (sub) => {
+    const shown = getComputedStyle(sub).display !== 'none';
+    if (!shown) { sub.style.visibility = 'hidden'; sub.style.display = 'flex'; }
+    const h = sub.offsetHeight;
+    if (!shown) { sub.style.display = ''; sub.style.visibility = ''; }
+    return h;
+  };
 
-  // 터치 기기: 펼쳐진 제목 목록 높이만큼 헤더 아래 여백을 늘려 썸네일과 겹치지 않게
-  const syncReserve = () => {
-    if (!isTouch()) { header.style.paddingBottom = ''; return; }
+  // 마우스: 카테고리를 오갈 때 높이가 출렁이지 않게 가장 긴 제목 줄 기준
+  const reserveForHover = () => Math.max(0, ...[...subs].map(subHeight));
+
+  const expand = (px) => {
+    header.style.setProperty('--menu-reserve', `${px}px`);
+    header.classList.add('menu-active');
+  };
+  const collapse = () => header.classList.remove('menu-active');
+
+  // 공연/영화에 마우스를 올렸을 때만 벌어짐 (PROJECT만 올렸을 땐 그대로)
+  // 공연 ↔ 영화 사이를 지날 때 잠깐 닫혔다 열리는 깜빡임을 막으려고 닫기를 살짝 늦춤
+  let collapseTimer = null;
+  const openFor = () => {
+    clearTimeout(collapseTimer);
+    expand(reserveForHover());
+  };
+  const closeSoon = () => {
+    clearTimeout(collapseTimer);
+    collapseTimer = setTimeout(collapse, 120);
+  };
+  cats.forEach((cat) => {
+    cat.addEventListener('mouseenter', () => { if (!isTouch()) openFor(); });
+    cat.addEventListener('mouseleave', () => { if (!isTouch()) closeSoon(); });
+    cat.addEventListener('focusin', () => { if (!isTouch()) openFor(); });
+    cat.addEventListener('focusout', (e) => { if (!isTouch() && !cat.contains(e.relatedTarget)) closeSoon(); });
+  });
+
+  // 터치: 펼친 카테고리의 제목 목록 높이만큼
+  const syncTouch = () => {
     const sub = menu.querySelector('.menu-cat.open .menu-sub');
-    header.style.paddingBottom = sub ? `${sub.offsetHeight + 18}px` : '';
+    if (sub) expand(sub.offsetHeight); else collapse();
   };
 
   const setOpen = (open) => {
     menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
     if (!open) cats.forEach((c) => c.classList.remove('open'));
-    syncReserve();
+    if (isTouch()) syncTouch();
   };
 
   btn.addEventListener('click', (e) => {
@@ -160,7 +196,7 @@ if (menu) {
       if (!isTouch() || cat.classList.contains('open')) return; // 두 번째 탭은 이동
       e.preventDefault();
       cats.forEach((c) => c.classList.toggle('open', c === cat));
-      syncReserve();
+      syncTouch();
     });
   });
 

@@ -73,9 +73,20 @@ html.lang-en .site-header .name { font-size: 15px; letter-spacing: 0.22em; text-
 .site-header { position: relative; }
 .header-left { position: relative; }   /* 제목 줄의 기준점 */
 
-@media (hover: hover) {
-  .site-header { padding-bottom: 84px; }  /* 제목 줄 자리 (영문 제목이 두 줄이 돼도 들어가는 높이) */
+/* 헤더 고정 + 여백: 평소엔 좁게, PROJECT 메뉴가 열리면 제목 줄 높이만큼만 벌어짐
+   (--menu-reserve 는 script.js가 실제 제목 줄 높이를 재서 넣어 줌) */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  box-shadow: 0 0 0 100vmax var(--bg);   /* 배경을 화면 양옆 끝까지 */
+  clip-path: inset(0 -100vmax);
+  padding-bottom: 20px;
+  transition: padding-bottom .22s ease;
 }
+
+.site-header.menu-active { padding-bottom: calc(20px + var(--menu-reserve, 44px)); }
 
 :where(.menu) ul { list-style: none; margin: 0; padding: 0; }
 
@@ -83,7 +94,10 @@ html.lang-en .site-header .name { font-size: 15px; letter-spacing: 0.22em; text-
   display: flex;
   align-items: center;
   gap: 28px;
+  height: 32px;    /* 공연·영화가 나타나도 줄 높이가 변하지 않도록 처음부터 확보 */
 }
+
+.header-right { height: 32px; }
 
 .menu-btn {
   border: 0;
@@ -315,13 +329,13 @@ html.lang-en .lang-switch [data-lang="en"] {
   transition: transform .35s ease, opacity .35s ease;
 }
 
-.thumbs .thumb:hover img { transform: scale(1.04); opacity: .9; }
+.thumbs .thumb:hover img { transform: scale(1.04); }   /* 랜딩: 살짝 확대만 */
 
-/* 마우스 올리면 톤다운 + 제목 (HOVER_TITLE에 지정한 작품) */
-.thumbs .thumb.has-title { position: relative; }
+/* 공연/영화 페이지 썸네일: 마우스 올리면 톤다운 + 제목 */
+.thumb.has-title { position: relative; }
 
-.thumbs .thumb.has-title img { transition: transform .35s ease, filter .35s ease; }
-.thumbs .thumb.has-title:hover img { opacity: 1; filter: brightness(.62) saturate(.85); }
+.thumb.has-title img { transition: transform .35s ease, filter .35s ease; }
+.card:hover .thumb.has-title img { filter: brightness(.5) saturate(.85); }
 
 .thumb-title {
   position: absolute;
@@ -335,18 +349,18 @@ html.lang-en .lang-switch [data-lang="en"] {
   font-size: clamp(15px, 1.8vw, 20px);
   font-weight: 700;
   letter-spacing: 0.02em;
-  text-shadow: 0 1px 10px rgba(0,0,0,.25);
+  text-shadow: 0 1px 3px rgba(0,0,0,.45), 0 0 18px rgba(0,0,0,.45);
   opacity: 0;
   transition: opacity .35s ease;
   pointer-events: none;
 }
 
-.thumbs .thumb.has-title:hover .thumb-title,
-.thumbs .thumb.has-title:focus-visible .thumb-title { opacity: 1; }
+.card:hover .thumb.has-title .thumb-title,
+.card:focus-visible .thumb.has-title .thumb-title { opacity: 1; }
 
 /* ---------- 범주 (공연 / 영화) ---------- */
 .category {
-  padding: 40px 0 72px;
+  padding: 8px 0 72px;
   border-bottom: 1px solid var(--ink);
 }
 
@@ -406,7 +420,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 /* ---------- 작품 상세 페이지 ---------- */
 .back {
   display: inline-block;
-  margin: 24px 0 0;
+  margin: 8px 0 0;
   font-size: 14px;
   color: var(--muted);
 }
@@ -573,7 +587,7 @@ body.gallery-open { overflow: hidden; }
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
   .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .grid { gap: 12px; }
-  .category { padding: 40px 0 48px; }
+  .category { padding: 8px 0 48px; }
   .category-title { margin-bottom: 32px; }
 }
 
