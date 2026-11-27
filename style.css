@@ -4,6 +4,7 @@
   --muted: #6b6b70;
   --line: #e4e3df;
   --accent: #b6472f;
+  --glass: rgba(250, 250, 248, 0.74);   /* 메뉴 반투명 배경 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -13,6 +14,7 @@
     --muted: #9a999e;
     --line: #2a2a2c;
     --accent: #e0764f;
+    --glass: rgba(18, 18, 19, 0.62);
   }
 }
 
@@ -35,25 +37,53 @@ main {
 }
 
 /* ---------- 헤더: 이름(왼쪽) + PROJECT(오른쪽) ---------- */
+/* 헤더: 맨 위 가운데 이름 / 아래 줄 왼쪽 PROJECT · 오른쪽 QR KO/EN */
 .site-header {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 28px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+  padding: 30px 24px 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  row-gap: 18px;
+  align-items: center;
 }
 
+.site-header .name    { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+.header-left          { grid-column: 1; grid-row: 2; justify-self: start; }
+.header-right         { grid-column: 2; grid-row: 2; justify-self: end; }
+
+/* 이름: 가늘게, 자간 넓혀 영문 메뉴(PROJECT · QR · KO/EN)와 톤 맞춤 */
 .site-header .name {
   font-size: 18px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;      /* 자간 때문에 생기는 오른쪽 치우침 보정 */
 }
 
-/* PROJECT 메뉴: PROJECT → 공연/영화 → 작품 제목 */
-.menu { position: relative; }
+html.lang-en .site-header .name { font-size: 15px; letter-spacing: 0.22em; text-transform: uppercase; }
+
+@media (max-width: 560px) {
+  .site-header { padding: 22px 24px 18px; row-gap: 14px; }
+}
+
+/* PROJECT 메뉴 — 가로로 펼침
+   PROJECT  [공연  영화]          ← 같은 줄에 카테고리가 가로로
+   술 먹고… · 음메, 워메 · …       ← 그 아래 미리 비워 둔 줄에 작품 제목이 가로로
+   헤더 아래쪽 여백을 미리 확보해 두어서 썸네일과 겹치지 않음 */
+.site-header { position: relative; }
+.header-left { position: relative; }   /* 제목 줄의 기준점 */
+
+@media (hover: hover) {
+  .site-header { padding-bottom: 84px; }  /* 제목 줄 자리 (영문 제목이 두 줄이 돼도 들어가는 높이) */
+}
 
 :where(.menu) ul { list-style: none; margin: 0; padding: 0; }
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
 
 .menu-btn {
   border: 0;
@@ -67,52 +97,41 @@ main {
 }
 
 .menu-btn:hover,
-.menu-btn[aria-expanded="true"] { color: var(--ink); }
+.menu-btn[aria-expanded="true"],
+.menu:hover .menu-btn { color: var(--ink); }
 
-.menu-panel {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 0;
-  padding-top: 12px;          /* hover가 끊기지 않도록 버튼과 패널 사이를 메움 */
-  z-index: 50;
-}
+.menu-panel { display: none; }
 
 .menu-cats {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  padding: 10px 0;
-  background: var(--bg);
+  align-items: center;
+  gap: 22px;
 }
-
-.menu-cat { position: relative; }
 
 .menu a {
   display: block;
-  padding: 5px 0;
+  padding: 6px 0;
   white-space: nowrap;
-  font-size: 13px;
   color: var(--muted);
 }
 
 .menu a:hover,
 .menu a[aria-current="page"] { color: var(--ink); }
 
-.cat-link { text-align: right; letter-spacing: 0.04em; }
+.cat-link { font-size: 12px; letter-spacing: 0.08em; }
 
 .menu-sub {
   display: none;
   position: absolute;
-  top: 0;
-  right: 100%;
-  margin-right: 0;
-  padding: 0 28px 6px 24px;   /* 오른쪽 여백: 공연 → 제목으로 마우스가 이동하는 통로 */
-  background: var(--bg);
+  top: 100%;
+  left: 0;
+  width: calc(min(1080px, 100vw) - 48px);
+  padding-top: 12px;           /* 카테고리 → 제목 줄로 마우스가 내려가는 통로 */
+  flex-wrap: wrap;
+  gap: 0 26px;
 }
 
-.menu-sub a { padding: 5px 0; text-align: right; }
+.menu-sub a { font-size: 13px; }
 
 /* 마우스가 있는 기기: 올리면 펼침 */
 @media (hover: hover) {
@@ -120,67 +139,30 @@ main {
   .menu:focus-within .menu-panel { display: block; }
 
   .menu-cat:hover .menu-sub,
-  .menu-cat:focus-within .menu-sub { display: block; }
+  .menu-cat:focus-within .menu-sub { display: flex; }
 
   .menu-cat:hover > .cat-link { color: var(--ink); }
 }
 
-/* 터치 기기(모바일): 탭하면 펼침 — PROJECT 탭 → 공연/영화, 공연 탭 → 제목 */
+/* 터치 기기(모바일): PROJECT 탭 → 공연/영화, 공연 탭 → 제목 목록.
+   제목 목록 높이만큼 헤더 아래 여백을 script.js가 늘려서 썸네일과 겹치지 않게 함 */
 @media (hover: none) {
   .menu.open .menu-panel { display: block; }
-  .menu-cat.open .menu-sub { display: block; }
+  .menu-cat.open .menu-sub { display: flex; }
   .menu-cat.open > .cat-link { color: var(--ink); }
 
-  .site-header { position: relative; }
-  .menu { position: static; }
-
-  .menu-panel {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    padding: 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .menu-cats {
-    align-items: stretch;
-    padding: 8px 24px 16px;
-  }
-
-  .menu a { padding: 10px 0; font-size: 15px; white-space: normal; }
-  .cat-link { text-align: left; }
-
-  .menu-sub {
-    position: static;
-    background: none;
-    padding: 0 0 6px 16px;
-    border-left: 1px solid var(--line);
-    margin-left: 2px;
-  }
-
-  .menu-sub a { padding: 8px 0; text-align: left; font-size: 14px; }
+  .menu { gap: 20px; }
+  .menu-cats { gap: 18px; }
+  .menu-sub { width: calc(100vw - 48px); flex-direction: column; flex-wrap: nowrap; }
+  .menu-sub a { padding: 8px 0; font-size: 14px; white-space: normal; }
 }
 
-.site-header { align-items: center; }
-
-/* 헤더 오른쪽: PROJECT · KO/EN */
-/* 오른쪽 위: KO / EN, 그 아래 줄: PROJECT · QR */
+/* 오른쪽 한 줄: QR · KO/EN */
 .header-right {
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-areas:
-    "lang lang"
-    "menu qr";
-  justify-items: end;
+  display: flex;
   align-items: center;
-  column-gap: 24px;
-  row-gap: 2px;
+  gap: 22px;
 }
-
-.header-right .lang-switch { grid-area: lang; }
-.header-right .menu        { grid-area: menu; }
-.header-right .qr-btn      { grid-area: qr; }
 
 /* QR 버튼 + 창 */
 .qr-btn {
@@ -309,7 +291,7 @@ html.lang-en .lang-switch [data-lang="en"] {
   opacity: 1;
 }
 
-.home { min-height: 60vh; padding-top: 16px; }
+.home { min-height: 60vh; }
 
 /* 랜딩: 제목 없는 정방형 썸네일 그리드 */
 .thumbs {
@@ -566,4 +548,39 @@ body.gallery-open { overflow: hidden; }
   .grid { gap: 12px; }
   .category { padding: 40px 0 48px; }
   .category-title { margin-bottom: 32px; }
+}
+
+
+/* ---------- 손글씨 헤더 (이름 · PROJECT · QR · KO/EN · 공연 · 영화) ---------- */
+.hw { display: block; height: auto; max-width: none; }
+.site-header .ko .hw, .site-header button .hw { display: block; }
+html.lang-en .site-header .ko { display: none; }
+
+.menu-btn, .qr-btn, .lang-switch button { line-height: 0; }
+.menu-btn .hw, .qr-btn .hw { opacity: .72; transition: opacity .15s; }
+.menu-btn:hover .hw, .qr-btn:hover .hw,
+.menu:hover .menu-btn .hw,
+.menu-btn[aria-expanded="true"] .hw { opacity: 1; }
+
+.cat-link { line-height: 0; }
+.cat-link .ko .hw { opacity: .78; }
+.cat-link:hover .hw, .cat-link[aria-current="page"] .hw, .menu-cat.open > .cat-link .hw { opacity: 1; }
+html.lang-en .cat-link { line-height: 1.5; }
+
+.lang-switch { gap: 5px; }
+.lang-switch button { opacity: 1 !important; }
+.lang-switch button .hw { opacity: .3; }
+.lang-switch button:hover .hw { opacity: .7; }
+html:not(.lang-en) .lang-switch [data-lang="ko"] .hw,
+html.lang-en .lang-switch [data-lang="en"] .hw { opacity: 1; }
+.lang-slash .hw { opacity: .35; }
+
+/* 이름: 손글씨는 자간·대문자 효과 해제 */
+.site-header .name { line-height: 0; }
+.site-header .name .ko { display: inline-block; }
+html.lang-en .site-header .name { line-height: 1.5; }
+
+/* 다크 모드: 검은 손글씨를 흰색으로 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hw { filter: invert(1); }
 }

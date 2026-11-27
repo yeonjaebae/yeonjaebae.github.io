@@ -134,10 +134,20 @@ if (menu) {
   const cats = menu.querySelectorAll('.menu-cat');
   const isTouch = () => window.matchMedia('(hover: none)').matches;
 
+  const header = document.querySelector('.site-header');
+
+  // 터치 기기: 펼쳐진 제목 목록 높이만큼 헤더 아래 여백을 늘려 썸네일과 겹치지 않게
+  const syncReserve = () => {
+    if (!isTouch()) { header.style.paddingBottom = ''; return; }
+    const sub = menu.querySelector('.menu-cat.open .menu-sub');
+    header.style.paddingBottom = sub ? `${sub.offsetHeight + 18}px` : '';
+  };
+
   const setOpen = (open) => {
     menu.classList.toggle('open', open);
     btn.setAttribute('aria-expanded', String(open));
     if (!open) cats.forEach((c) => c.classList.remove('open'));
+    syncReserve();
   };
 
   btn.addEventListener('click', (e) => {
@@ -150,6 +160,7 @@ if (menu) {
       if (!isTouch() || cat.classList.contains('open')) return; // 두 번째 탭은 이동
       e.preventDefault();
       cats.forEach((c) => c.classList.toggle('open', c === cat));
+      syncReserve();
     });
   });
 
