@@ -24,7 +24,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;   /* 나눔명조 (Google Fonts) */
   line-height: 1.5;
 }
 
@@ -55,7 +55,7 @@ main {
 /* 이름: 가늘게, 자간 넓혀 영문 메뉴(PROJECT · QR · KO/EN)와 톤 맞춤 */
 .site-header .name {
   font-size: 18px;
-  font-weight: 300;
+  font-weight: 400;
   letter-spacing: 0.18em;
   padding-left: 0.18em;      /* 자간 때문에 생기는 오른쪽 치우침 보정 */
 }
@@ -226,7 +226,7 @@ html.lang-en .site-header .name { font-size: 15px; letter-spacing: 0.22em; text-
 
 .qr-code svg { width: 100%; height: 100%; display: block; }
 
-.qr-title { margin: 18px 0 4px; font-size: 14px; font-weight: 600; }
+.qr-title { margin: 18px 0 4px; font-size: 14px; font-weight: 700; }
 
 .qr-url {
   margin: 0;
@@ -317,6 +317,33 @@ html.lang-en .lang-switch [data-lang="en"] {
 
 .thumbs .thumb:hover img { transform: scale(1.04); opacity: .9; }
 
+/* 마우스 올리면 톤다운 + 제목 (HOVER_TITLE에 지정한 작품) */
+.thumbs .thumb.has-title { position: relative; }
+
+.thumbs .thumb.has-title img { transition: transform .35s ease, filter .35s ease; }
+.thumbs .thumb.has-title:hover img { opacity: 1; filter: brightness(.62) saturate(.85); }
+
+.thumb-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+  font-size: clamp(15px, 1.8vw, 20px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 10px rgba(0,0,0,.25);
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+
+.thumbs .thumb.has-title:hover .thumb-title,
+.thumbs .thumb.has-title:focus-visible .thumb-title { opacity: 1; }
+
 /* ---------- 범주 (공연 / 영화) ---------- */
 .category {
   padding: 40px 0 72px;
@@ -366,7 +393,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 .card h3 {
   margin: 14px 0 2px;
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.35;
 }
 
@@ -391,7 +418,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 .work-head .label {
   margin: 0 0 8px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--accent);
 }
 
