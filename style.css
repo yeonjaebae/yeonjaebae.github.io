@@ -1,10 +1,10 @@
 :root {
-  --bg: #fafaf8;
+  --bg: #fcfcfb;   /* 아이보리(#fafaf8)와 흰색의 중간 — 손스케치 썸네일과 한 장의 종이처럼 (2026-12-04) */
   --ink: #17171a;
   --muted: #6b6b70;
   --line: #e4e3df;
   --accent: #b6472f;
-  --glass: rgba(250, 250, 248, 0.74);   /* 메뉴 반투명 배경 */
+  --glass: rgba(252, 252, 251, 0.74);   /* 메뉴 반투명 배경 */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -392,7 +392,7 @@ html.lang-en .lang-switch [data-lang="en"] {
   background: var(--line);
 }
 
-.film .card .thumb { aspect-ratio: 4 / 3; }
+/* 영화 페이지도 정사각형 썸네일 (공연·랜딩과 통일, 스케치 썸네일 잘림 방지) */
 
 .card img {
   width: 100%;
@@ -624,4 +624,87 @@ html.lang-en .site-header .name { line-height: 1.5; }
 /* 다크 모드: 검은 손글씨를 흰색으로 */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .hw { filter: invert(1); }
+}
+
+/* ---------- 손글씨 작품 제목 (한국어 모드) ---------- */
+/* 높이는 주변 글자 크기(em)에 맞춤 — build_index.py의 TL()이 줄마다 style="height:..em" 지정 */
+.hw-title {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  vertical-align: -0.25em;
+}
+.thumb-title .hw-title { object-position: center; }
+.work-nav a .hw-title { opacity: .8; }
+.work-nav a:hover .hw-title { opacity: 1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hw-title { filter: invert(1); }
+}
+/* 썸네일 위 제목은 어두운 화면 위 흰 글씨 */
+.thumb-title .hw-title { filter: invert(1) drop-shadow(0 1px 3px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(0,0,0,.4)) !important; }
+/* 썸네일 사진용 규칙(.card img: 꽉 채우기·확대·어둡게)이 제목 손글씨에는 안 걸리도록 */
+.card .thumb-title img.hw-title,
+.card:hover .thumb-title img.hw-title {
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+  display: inline-block;
+}
+
+/* 메뉴를 펼쳐 페이지가 길어질 때 스크롤바가 새로 생기며 화면이 왼쪽으로 밀리는 현상 방지:
+   스크롤바 자리를 항상 비워 둠 (지원 안 하는 브라우저는 스크롤바를 항상 표시) */
+html { scrollbar-gutter: stable; }
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
+
+/* 손글씨 제목 줄(PROJECT → 공연): 사이트 가로폭의 약 97%를 채우도록 글자 크기 자동 계산
+   --fit-sum/--fit-gaps 는 build_index.py의 title_fit()이 넣어 줌 */
+@media (hover: hover) {
+  .menu-sub[style*="--fit-sum"] a {   /* 손글씨·글자 제목 모두 같은 크기 (공연 첫 줄 기준) */
+    font-size: calc(((min(1080px, 100vw) - 48px) * 0.97 - var(--fit-gaps) * 26px) / var(--fit-sum));
+  }
+}
+/* 제목 줄 강제 줄바꿈 (MENU_BREAK_BEFORE) */
+.menu-sub .menu-br { flex-basis: 100%; height: 0; }
+.menu-sub[style*="--fit-sum"] { row-gap: 0; }
+@media (hover: none) { .menu-sub .menu-br { display: none; } }
+
+/* ---------- 종이 썸네일 (손스케치·흰 바탕 그림) ----------
+   build_index.py가 네 귀퉁이가 흰색인 썸네일에 .paper 를 붙임.
+   곱하기 합성으로 흰 종이 부분이 화면 배경색과 똑같아지고(펜 선은 그대로),
+   테두리·회색 바탕을 없애 배경과의 경계가 보이지 않게 함. (밝은 모드에서만) */
+.thumb.paper,
+.card .thumb.paper { background: var(--bg); border-color: transparent; }
+.thumb.paper > img { mix-blend-mode: multiply; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .thumb.paper > img { mix-blend-mode: normal; }
+  :root:not([data-theme="light"]) .card .thumb.paper { border-color: var(--line); }
+}
+/* 영어 모드 손글씨 이름 */
+.site-header .en .hw { display: block; }
+/* 손글씨가 아직 없는 제목(글자)은 손글씨 제목과 비슷해 보이게 조금 작게 */
+.menu-sub[style*="--fit-sum"] a .ko:not(:has(.hw-title)) { font-size: .78em; }
+
+/* 한/영 전환해도 레이아웃이 움직이지 않도록: 이름 칸 높이 고정 (영문 손글씨 30px 기준), 가운데 정렬 */
+.site-header .name,
+html.lang-en .site-header .name {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+/* 손글씨 푸터 */
+footer .hw-footer { margin: 0 auto; opacity: .62; }
+
+/* 손그림 마우스 커서 (2026-12-07) — 끝점(2,1)이 클릭 위치. 링크·버튼에서도 같은 화살표 */
+html, html *, html *::before, html *::after {
+  cursor: url(images/ui/cursor.png?v=22) 2 1, auto !important;
+  cursor: -webkit-image-set(url(images/ui/cursor.png?v=22) 1x, url(images/ui/cursor@2x.png?v=22) 2x) 2 1, auto !important;
+  cursor: image-set(url(images/ui/cursor.png?v=22) 1x, url(images/ui/cursor@2x.png?v=22) 2x) 2 1, auto !important;
 }
