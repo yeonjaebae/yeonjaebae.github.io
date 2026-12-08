@@ -1,4 +1,5 @@
 :root {
+  --title-gap: 56px;
   --bg: #fcfcfb;   /* 아이보리(#fafaf8)와 흰색의 중간 — 손스케치 썸네일과 한 장의 종이처럼 (2026-12-04) */
   --ink: #17171a;
   --muted: #6b6b70;
@@ -142,7 +143,7 @@ html.lang-en .site-header .name { font-size: 15px; letter-spacing: 0.22em; text-
   width: calc(min(1080px, 100vw) - 48px);
   padding-top: 12px;           /* 카테고리 → 제목 줄로 마우스가 내려가는 통로 */
   flex-wrap: wrap;
-  gap: 0 26px;
+  gap: 0 var(--title-gap);   /* 제목 사이 간격 (2026-12-07: 26px → 56px, 제목끼리 또렷이 분리) */
 }
 
 .menu-sub a { font-size: 13px; }
@@ -666,7 +667,7 @@ html { scrollbar-gutter: stable; }
    --fit-sum/--fit-gaps 는 build_index.py의 title_fit()이 넣어 줌 */
 @media (hover: hover) {
   .menu-sub[style*="--fit-sum"] a {   /* 손글씨·글자 제목 모두 같은 크기 (공연 첫 줄 기준) */
-    font-size: calc(((min(1080px, 100vw) - 48px) * 0.97 - var(--fit-gaps) * 26px) / var(--fit-sum));
+    font-size: calc(((min(1080px, 100vw) - 48px) * 0.97 - var(--fit-gaps) * var(--title-gap)) / var(--fit-sum));
   }
 }
 /* 제목 줄 강제 줄바꿈 (MENU_BREAK_BEFORE) */
@@ -708,3 +709,22 @@ html, html *, html *::before, html *::after {
   cursor: -webkit-image-set(url(images/ui/cursor.png?v=22) 1x, url(images/ui/cursor@2x.png?v=22) 2x) 2 1, auto !important;
   cursor: image-set(url(images/ui/cursor.png?v=22) 1x, url(images/ui/cursor@2x.png?v=22) 2x) 2 1, auto !important;
 }
+
+/* 영문 손글씨 제목: 아래로 내려간 글자(g, y) 깊이만큼 위에 여백 → 메뉴 한 줄 안에서 글자 몸통이 나란히 (2026-12-07) */
+.menu-sub .hw-title { margin-top: var(--desc, 0em); }
+
+/* 메뉴 작품 제목 크기 (2026-12-07: "한글·영어 둘 다 1.5배, 넘치면 줄바꿈")
+   한글 ≈ 28.5px(이전 가로폭 맞춤 크기 19px의 1.5배), 영어 24px(이전 16px의 1.5배). 좁은 창에선 비례해서 작아짐 */
+@media (hover: hover) {
+  .menu-sub[style*="--fit-sum"] a { font-size: clamp(14.4px, 2.12vw, 22.8px); }   /* 한글: 2026-12-07 0.8배로 줄임 (28.5 → 22.8px) */
+  html.lang-en .menu-sub[style*="--fit-sum"] a { font-size: clamp(16px, 2.25vw, 24px); }
+  .menu-sub[style*="--fit-sum"] { row-gap: 12px; align-items: baseline; }
+  .menu-sub .menu-br-ko { display: none; }       /* 한글: 강제 줄바꿈 없이 넘치면 자연스럽게 다음 줄로 */
+  html.lang-en .menu-sub .menu-br-en { display: block; }   /* 영어: I Got Drunk… 앞에서 줄바꿈 → Pastor와 같은 줄 */
+}
+/* 제목들을 글자 바닥선에 맞춰 나란히 — g·y 꼬리(--desc)는 바닥선 아래로 */
+.menu-sub .hw-title { margin-top: 0; margin-bottom: calc(-1 * var(--desc, 0em)); }
+@media (hover: none) { html.lang-en .menu-sub a { font-size: 18px; } }
+/* 메뉴 제목 줄바꿈 위치는 언어별로 다름 (한글: 목사 이근안 앞 / 영어: I Got Drunk… 앞) */
+html:not(.lang-en) .menu-sub .menu-br-en,
+html.lang-en .menu-sub .menu-br-ko { display: none; }
