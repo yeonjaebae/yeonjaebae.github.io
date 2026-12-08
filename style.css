@@ -428,7 +428,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 
 .back:hover { color: var(--ink); }
 
-.work-head { margin: 32px 0 28px; }
+.work-head { margin: 32px 0 28px; text-align: center; }   /* 2026-12-08: 제목 정중앙 */
 
 .work-head .label {
   margin: 0 0 8px;
@@ -439,9 +439,18 @@ html.lang-en .lang-switch [data-lang="en"] {
 
 .work-head h1 {
   margin: 0;
-  font-size: clamp(26px, 4.5vw, 38px);
+  font-weight: 400;
+  font-size: clamp(20.8px, 3.6vw, 30.4px);   /* 2026-12-08: 0.8배 (26/4.5vw/38 → ) */
   letter-spacing: -0.01em;
 }
+
+.work-head .role {   /* 제목 위 참여 포지션 (2026-12-08: 2배 크기·검은 글씨, 제목과 간격 넓게) */
+  margin: 0 0 72px;   /* 2026-12-08: 22 → 36 → 72px */
+  font-size: 20.2px;   /* 2026-12-08: 28 → 22.4 → 20.2px (0.9배) */
+  color: var(--ink);
+}
+
+.work-head .meta .ko { word-spacing: 0.5em; }   /* 2026-12-08: '연출'과 이름 사이 간격 3배 (공백 ≈0.25em → 0.75em) */
 
 .work-head .meta {
   margin: 8px 0 0;
