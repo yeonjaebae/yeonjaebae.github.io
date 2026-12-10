@@ -157,17 +157,41 @@ if (menu) {
 
   // 공연/영화에 마우스를 올렸을 때만 벌어짐 (PROJECT만 올렸을 땐 그대로)
   // 공연 ↔ 영화 사이를 지날 때 잠깐 닫혔다 열리는 깜빡임을 막으려고 닫기를 살짝 늦춤
+  // 2026-12-08: 마우스가 잠깐 벗어나도 0.35초 동안은 열린 채로 유지(.hold) → 제목 줄로 옮겨 가기 쉽게
   let collapseTimer = null;
-  const openFor = () => {
+  const openFor = (cat) => {
     clearTimeout(collapseTimer);
+    if (cat) {
+      cats.forEach((c) => c.classList.toggle('hold', c === cat));
+      menu.classList.add('hold');
+    }
     expand(reserveForHover());
   };
   const closeSoon = () => {
     clearTimeout(collapseTimer);
-    collapseTimer = setTimeout(collapse, 120);
+    collapseTimer = setTimeout(() => {
+      if (menu.querySelector('.menu-cat:hover')) return;   // 그사이 다시 올라와 있으면 유지
+      cats.forEach((c) => c.classList.remove('hold'));
+      menu.classList.remove('hold');
+      collapse();
+    }, 350);
   };
+  // 2026-12-09: 영화 → 영화 제목으로 대각선으로 내려가다 옆의 '공연'을 스치면 제목이 공연 것으로 바뀌어 사라지던 문제
+  //   → 이미 다른 카테고리가 열려 있고 마우스가 아래로 내려가는 중이면 0.3초 기다렸다가, 그때도 그 위에 있을 때만 바꿈
+  let lastY = 0, dy = 0, switchTimer = null;
+  menu.addEventListener('mousemove', (e) => { dy = e.clientY - lastY; lastY = e.clientY; });
   cats.forEach((cat) => {
-    cat.addEventListener('mouseenter', () => { if (!isTouch()) openFor(); });
+    cat.addEventListener('mouseenter', () => {
+      if (isTouch()) return;
+      clearTimeout(switchTimer);
+      const held = menu.querySelector('.menu-cat.hold');
+      if (held && held !== cat && dy > 0) {
+        clearTimeout(collapseTimer);
+        switchTimer = setTimeout(() => { if (cat.matches(':hover')) openFor(cat); }, 300);
+      } else {
+        openFor(cat);
+      }
+    });
     cat.addEventListener('mouseleave', () => { if (!isTouch()) closeSoon(); });
     cat.addEventListener('focusin', () => { if (!isTouch()) openFor(); });
     cat.addEventListener('focusout', (e) => { if (!isTouch() && !cat.contains(e.relatedTarget)) closeSoon(); });

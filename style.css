@@ -737,3 +737,24 @@ html, html *, html *::before, html *::after {
 /* 메뉴 제목 줄바꿈 위치는 언어별로 다름 (한글: 목사 이근안 앞 / 영어: I Got Drunk… 앞) */
 html:not(.lang-en) .menu-sub .menu-br-en,
 html.lang-en .menu-sub .menu-br-ko { display: none; }
+
+/* 2026-12-08: 작품 페이지 등에서 공연/영화 → 작품 제목으로 마우스를 옮길 때 안 잡히던 문제
+   원인: 헤더가 clip-path로 자기 상자 밖을 잘라서, 헤더가 늘어나는 0.22초 동안 제목 줄이 마우스에 안 잡힘
+   → 잘라내기 대신 border-image로 배경을 화면 양옆까지, 제목 줄에도 배경 */
+.site-header {
+  clip-path: none;
+  box-shadow: none;
+  /* 배경을 화면 양옆 끝까지 (border-image 바깥 칠하기는 레이아웃·가로 스크롤에 영향 없음) */
+  border-image: conic-gradient(var(--bg) 0 0) fill 0 / / 0 100vmax;
+}
+.menu-sub { background: var(--bg); }
+/* 마우스가 메뉴에서 잠깐 벗어나도 바로 닫히지 않게 (script.js가 .hold를 붙였다 0.35초 뒤 뗌) */
+@media (hover: hover) {
+  .menu.hold .menu-panel { display: block; }
+  .menu-cat.hold .menu-sub { display: flex; }
+  .menu-cat.hold > .cat-link { color: var(--ink); }
+}
+/* 2026-12-09: 한 카테고리가 열려(.hold) 있는 동안 다른 카테고리를 스쳐도 그 제목 줄로 바로 바뀌지 않게 (전환은 script.js가 결정) */
+@media (hover: hover) {
+  .menu:has(.menu-cat.hold) .menu-cat:not(.hold) .menu-sub { display: none; }
+}
