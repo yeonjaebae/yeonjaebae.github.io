@@ -855,3 +855,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글
   .work-head .note p { text-wrap: balance; }
   .work-head .note { max-width: 100%; padding: 0 6px; }
 }
+
+/* 글씨 위계 (2026-12-22 사용자 요청): 디자인 노트·시놉시스 < 참여 역할 < 작품 제목 — 크기·두께 모두
+   나눔명조 굵기 400 / 700 / 800 */
+.work-head .note { font-weight: 400; }
+.work-head .role { font-weight: 700; }
+.work-head h1 { font-weight: 800; }
+@media (max-width: 560px) {
+  .work-head h1 { font-size: 21px; }          /* 제목 */
+  .work-head .role { font-size: 15px; margin-bottom: 20px; }   /* 역할 */
+  .work-head .meta { font-size: 12.5px; }
+  .work-head .note { font-size: 12px; line-height: 1.85; }          /* 디자인 노트 */
+  .work-head .note.synopsis { font-size: 11.5px; line-height: 1.65; }   /* 시놉시스 */
+}
+
+/* 영어 모드 작품 제목: 영문 글자가 한글보다 크게 보여서 한글 제목과 비슷한 느낌으로 줄임 (2026-12-22) */
+html.lang-en .work-head h1 { font-size: clamp(16px, 2.7vw, 23px); line-height: 1.3; }
+@media (max-width: 560px) {
+  html.lang-en .work-head h1 { font-size: 17px; }
+}
