@@ -851,16 +851,15 @@ html.lang-en .work-head .note .en { display: block; }
    → 폰에서는 강제 줄바꿈을 풀고, 줄 길이가 고르게 나뉘도록 (문단 사이 간격은 그대로) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글씨를 임의로 키우지 않게 */
 @media (max-width: 560px) {
-  .work-head .note br { display: none; }
+  .work-head .note br:not(.keep) { display: none; }   /* br.keep = 모바일에서도 유지할 줄바꿈 (노트 줄 앞 |) */
   .work-head .note p { text-wrap: balance; }
   .work-head .note { max-width: 100%; padding: 0 6px; }
 }
 
-/* 글씨 위계 (2026-12-22 사용자 요청): 디자인 노트·시놉시스 < 참여 역할 < 작품 제목 — 크기·두께 모두
-   나눔명조 굵기 400 / 700 / 800 */
+/* 글씨 위계 (2026-12-22): 디자인 노트·시놉시스 < 참여 역할 < 작품 제목 — 크기로만 (굵기는 모두 400, 굵게 한 것은 되돌림) */
 .work-head .note { font-weight: 400; }
-.work-head .role { font-weight: 700; }
-.work-head h1 { font-weight: 800; }
+.work-head .role { font-weight: 400; }   /* 2026-12-22: 700으로 굵게 했다가 사용자 요청으로 되돌림 */
+.work-head h1 { font-weight: 400; }      /* 2026-12-22: 800 → 다시 400 */
 @media (max-width: 560px) {
   .work-head h1 { font-size: 21px; }          /* 제목 */
   .work-head .role { font-size: 15px; margin-bottom: 20px; }   /* 역할 */
@@ -873,4 +872,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글
 html.lang-en .work-head h1 { font-size: clamp(16px, 2.7vw, 23px); line-height: 1.3; }
 @media (max-width: 560px) {
   html.lang-en .work-head h1 { font-size: 17px; }
+}
+
+/* 글씨체 통일 (2026-12-22): 폰에서 나눔명조가 조각조각 늦게 받아지는 동안 다른 글씨체가 섞여 보이던 문제
+   → 구글 폰트를 display=block 으로 (받아질 때까지 잠깐 기다렸다가 나눔명조로만 표시)
+   → 모든 글 요소가 같은 글씨체를 쓰도록 명시 */
+body, h1, h2, h3, p, a, span, li, button, figure, figcaption, nav, .note, .credits, .meta, .role {
+  font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
 }
