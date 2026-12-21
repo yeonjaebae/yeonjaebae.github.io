@@ -428,7 +428,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 
 .back:hover { color: var(--ink); }
 
-.work-head { margin: 32px 0 28px; text-align: center; }   /* 2026-12-08: 제목 정중앙 */
+.work-head { margin: 32px 0 63px; text-align: center; }   /* 2026-12-08: 제목 정중앙 / 2026-12-21: 첫 사진까지 28 → 84 → 63px (0.75배) */
 
 .work-head .label {
   margin: 0 0 8px;
@@ -440,12 +440,12 @@ html.lang-en .lang-switch [data-lang="en"] {
 .work-head h1 {
   margin: 0;
   font-weight: 400;
-  font-size: clamp(20.8px, 3.6vw, 30.4px);   /* 2026-12-08: 0.8배 (26/4.5vw/38 → ) */
+  font-size: clamp(18.7px, 3.24vw, 27.4px);   /* 2026-12-08: 0.8배 → 2026-12-21: 다시 0.9배 (30.4 → 27.4px) */
   letter-spacing: -0.01em;
 }
 
 .work-head .role {   /* 제목 위 참여 포지션 (2026-12-08: 2배 크기·검은 글씨, 제목과 간격 넓게) */
-  margin: 0 0 72px;   /* 2026-12-08: 22 → 36 → 72px */
+  margin: 72px 0 0;   /* 2026-12-08: 22 → 36 → 72px / 2026-12-21: 제목·연출 아래로 이동 (간격 72px 유지) */
   font-size: 20.2px;   /* 2026-12-08: 28 → 22.4 → 20.2px (0.9배) */
   color: var(--ink);
 }
@@ -573,23 +573,60 @@ footer {
   padding: 4px 8px;
 }
 
-.gallery-nav {
-  right: 20px;
-  font-size: 18px;
-  padding: 10px;
+/* 하단 썸네일 바 (2026-12-11, 오른쪽 위아래 화살표 대신) */
+.gallery-slide { padding-bottom: 124px; }
+.gallery-strip {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  touch-action: pan-x;
 }
-
-.gallery-nav.prev { top: calc(50% - 44px); }
-.gallery-nav.next { top: calc(50% + 4px); }
-
-.gallery.single .gallery-nav { display: none; }
+.gallery-strip::-webkit-scrollbar { display: none; }
+/* 양 끝에 화면 절반만큼 빈칸 → 첫 장·마지막 장도 항상 바 가운데에 (2026-12-11) */
+.gallery-strip::before, .gallery-strip::after { content: ""; flex: 0 0 calc(50% - 44px); }
+.gallery .gallery-thumb {
+  position: static;
+  flex: 0 0 auto;
+  width: 72px;
+  height: 52px;
+  padding: 0;
+  background: #1c1c1e;
+  opacity: .32;
+  filter: grayscale(.35) brightness(.8);
+  border-radius: 2px;
+  overflow: hidden;
+  transition: opacity .35s ease, filter .35s ease, transform .4s cubic-bezier(.22,.61,.36,1), box-shadow .35s ease;
+  transform-origin: center;
+}
+.gallery .gallery-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.gallery .gallery-thumb:hover { opacity: .75; filter: none; }
+/* 지금 보는 사진: 확실히 크게 · 밝게 · 얇은 흰 테두리 (2026-12-11) */
+.gallery .gallery-thumb.active {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.38);
+  margin: 0 16px;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,.9), 0 6px 18px rgba(0,0,0,.6);
+  z-index: 1;
+}
+.gallery.single .gallery-strip { display: none; }
+.gallery.single .gallery-slide { padding-bottom: 56px; }
 
 body.gallery-open { overflow: hidden; }
 
 /* 터치 기기에서는 화살표 버튼 숨기고 스와이프만 */
 @media (hover: none) {
-  .gallery-nav { display: none; }
-  .gallery-slide { padding: 48px 0; }
+  .gallery-slide { padding: 48px 0 104px; }
+  .gallery-strip { height: 88px; }
+  .gallery .gallery-thumb { width: 60px; height: 44px; }
+  .gallery-strip::before, .gallery-strip::after { flex-basis: calc(50% - 38px); }
 }
 
 /* ---------- 모바일 ---------- */
@@ -725,8 +762,8 @@ html, html *, html *::before, html *::after {
 /* 메뉴 작품 제목 크기 (2026-12-07: "한글·영어 둘 다 1.5배, 넘치면 줄바꿈")
    한글 ≈ 28.5px(이전 가로폭 맞춤 크기 19px의 1.5배), 영어 24px(이전 16px의 1.5배). 좁은 창에선 비례해서 작아짐 */
 @media (hover: hover) {
-  .menu-sub[style*="--fit-sum"] a { font-size: clamp(14.4px, 2.12vw, 22.8px); }   /* 한글: 2026-12-07 0.8배로 줄임 (28.5 → 22.8px) */
-  html.lang-en .menu-sub[style*="--fit-sum"] a { font-size: clamp(16px, 2.25vw, 24px); }
+  .menu-sub[style*="--fit-sum"] a { font-size: 17px; }   /* 한글: 2026-12-11 공연·영화 손글씨(16~18px)와 같은 비율 → 창 크기와 상관없이 고정 */
+  html.lang-en .menu-sub[style*="--fit-sum"] a { font-size: 16px; }   /* 영어: 2026-12-11 Stage·Film보다 살짝 작게 (한글 비율과 맞춤, 18 → 16px) */
   .menu-sub[style*="--fit-sum"] { row-gap: 12px; align-items: baseline; }
   .menu-sub .menu-br-ko { display: none; }       /* 한글: 강제 줄바꿈 없이 넘치면 자연스럽게 다음 줄로 */
   html.lang-en .menu-sub .menu-br-en { display: block; }   /* 영어: I Got Drunk… 앞에서 줄바꿈 → Pastor와 같은 줄 */
@@ -758,3 +795,10 @@ html.lang-en .menu-sub .menu-br-ko { display: none; }
 @media (hover: hover) {
   .menu:has(.menu-cat.hold) .menu-cat:not(.hold) .menu-sub { display: none; }
 }
+
+/* 갤러리 상단 왼쪽 "2 / 12" 숫자 숨김 (2026-12-11) */
+.gallery-count { display: none; }
+
+/* 큰 화면에서 썸네일이 너무 커 보이지 않게: 그리드 폭을 살짝 줄여 가운데로 (2026-12-11)
+   창 절반(≈960px)일 때 크기(≈300px)와 비슷하게 — 헤더·메뉴 폭은 그대로 */
+.thumbs, .cards { max-width: 860px; margin-left: auto; margin-right: auto; }

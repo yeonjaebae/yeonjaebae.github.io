@@ -14,18 +14,31 @@ if (gallery) {
   if (n === 1) gallery.classList.add('single');
 
   const wrap = (i) => ((i % n) + n) % n;
+  // 2026-12-11: 마우스 기기(웹)는 가로로, 터치 기기(모바일)는 세로로 넘김
+  const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+  let horiz = mq.matches;
+  const span = () => (horiz ? gallery.clientWidth : gallery.clientHeight);
 
   // 이전 · 현재 · 다음 세 장을 세로로 쌓아 두고 트랙을 움직임
   const slides = [-1, 0, 1].map((offset) => {
     const el = document.createElement('div');
     el.className = 'gallery-slide';
-    el.style.top = `${offset * 100}%`;
+    el.dataset.offset = offset;
     const img = document.createElement('img');
     img.decoding = 'async';
     el.appendChild(img);
     track.appendChild(el);
     return img;
   });
+  const layout = () => {
+    track.querySelectorAll('.gallery-slide').forEach((el) => {
+      const o = Number(el.dataset.offset) * 100;
+      el.style.top = horiz ? '0' : `${o}%`;
+      el.style.left = horiz ? `${o}%` : '0';
+    });
+  };
+  layout();
+  mq.addEventListener?.('change', () => { horiz = mq.matches; layout(); setY(0, false); });
 
   const render = () => {
     [-1, 0, 1].forEach((offset, k) => {
@@ -34,11 +47,12 @@ if (gallery) {
       slides[k].alt = src.alt;
     });
     count.textContent = `${index + 1} / ${n}`;
+    markThumb();
   };
 
   const setY = (px, animate) => {
     track.classList.toggle('animate', animate);
-    track.style.transform = `translate3d(0, ${px}px, 0)`;
+    track.style.transform = horiz ? `translate3d(${px}px, 0, 0)` : `translate3d(0, ${px}px, 0)`;
   };
 
   // dir: +1 다음, -1 이전
@@ -46,7 +60,7 @@ if (gallery) {
     if (busy) return;
     if (n === 1) { setY(0, true); return; }
     busy = true;
-    setY(-dir * gallery.clientHeight, true);
+    setY(-dir * span(), true);
     let finished = false;
     const done = () => {
       if (finished) return;
@@ -67,6 +81,7 @@ if (gallery) {
     setY(0, false);
     gallery.hidden = false;
     document.body.classList.add('gallery-open');
+    markThumb(true);
     gallery.querySelector('.gallery-close').focus({ preventScroll: true });
   };
 
@@ -78,8 +93,77 @@ if (gallery) {
 
   shots.forEach((img, i) => img.addEventListener('click', () => open(i)));
   gallery.querySelector('.gallery-close').addEventListener('click', close);
-  gallery.querySelector('.gallery-nav.prev').addEventListener('click', () => go(-1));
-  gallery.querySelector('.gallery-nav.next').addEventListener('click', () => go(1));
+
+  // 하단 썸네일 바 (2026-12-11): 전체 사진을 작게, 지금 보는 사진은 살짝 크게. 누르면 바로 그 사진으로
+  const strip = gallery.querySelector('.gallery-strip');
+  // 2026-12-21: 사진 목록을 세 번 이어 붙여(…마지막 → 첫 장…) 루프가 눈에 보이게.
+  //   지금 보는 사진은 항상 바 가운데. 이동이 끝나면 같은 모양의 가운데 묶음으로 몰래 되돌림
+  const COPIES = 3;
+  const thumbs = [];
+  let pos = n;   // 지금 가운데에 둔 썸네일 칸 번호 (0 ~ 3n-1)
+  if (strip) {
+    for (let c = 0; c < COPIES; c++) {
+      shots.forEach((s, i) => {
+        const k = c * n + i;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gallery-thumb';
+        b.setAttribute('aria-label', `${i + 1} / ${n}`);
+        if (c !== 1) { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+        const t = document.createElement('img');
+        t.src = s.dataset.mini || s.currentSrc || s.src; t.alt = ''; t.decoding = 'async';
+        b.appendChild(t);
+        b.addEventListener('click', () => {
+          if (busy) return;
+          if (i === index) { pos = k; markThumb(); return; }
+          pos = k; index = i; render(); setY(0, false);
+        });
+        strip.appendChild(b);
+        thumbs.push(b);
+      });
+    }
+  }
+  const center = (el) => el.offsetLeft + el.offsetWidth / 2;
+  // 썸네일 바 부드러운 스크롤: 목표 위치로 매 프레임 조금씩 다가감 (휠·선택 모두)
+  let stripTarget = 0, stripRAF = 0;
+  const stripMax = () => strip.scrollWidth - strip.clientWidth;
+  const recenter = () => {   // 양 끝 묶음에 와 있으면 가운데 묶음의 같은 사진으로 (화면상 변화 없음)
+    if (pos >= n && pos < 2 * n) return;
+    const mid = (pos % n) + n;
+    const before = center(thumbs[pos]);
+    thumbs[pos].classList.remove('active'); thumbs[mid].classList.add('active');
+    strip.scrollLeft += center(thumbs[mid]) - before;
+    stripTarget = strip.scrollLeft;
+    pos = mid;
+  };
+  const glide = () => {
+    const cur = strip.scrollLeft, d = stripTarget - cur;
+    if (Math.abs(d) < 1) { strip.scrollLeft = stripTarget; stripRAF = 0; recenter(); return; }
+    strip.scrollLeft = cur + Math.sign(d) * Math.max(1, Math.abs(d) * 0.14);   // 픽셀 반올림으로 멈추지 않게 최소 1px
+    stripRAF = requestAnimationFrame(glide);
+  };
+  const glideTo = (x) => {
+    stripTarget = Math.max(0, Math.min(stripMax(), x));
+    if (!stripRAF) stripRAF = requestAnimationFrame(glide);
+  };
+  if (strip) strip.addEventListener('scroll', () => { if (!stripRAF) stripTarget = strip.scrollLeft; }, { passive: true });
+  const markThumb = (instant) => {
+    if (!thumbs.length) return;
+    if (instant) pos = index + n;
+    else if (pos % n !== index) {   // 지금 칸에서 가장 가까운 같은 사진 칸으로 (마지막 → 다음 묶음의 첫 장)
+      let best = pos;
+      for (let c = 0; c < COPIES; c++) {
+        const k = c * n + index;
+        if (best % n !== index || Math.abs(k - pos) < Math.abs(best - pos)) best = k;
+      }
+      pos = best;
+    }
+    thumbs.forEach((b, k) => b.classList.toggle('active', k === pos));   // 가운데 한 장만 강조
+    if (gallery.hidden) return;
+    const x = center(thumbs[pos]) - strip.clientWidth / 2;
+    if (instant) { strip.scrollLeft = stripTarget = Math.max(0, Math.min(stripMax(), x)); }
+    else glideTo(x);
+  };
 
   // 키보드
   document.addEventListener('keydown', (e) => {
@@ -93,30 +177,32 @@ if (gallery) {
   let wheelLock = 0;
   gallery.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (strip && e.target.closest('.gallery-strip')) { glideTo((stripRAF ? stripTarget : strip.scrollLeft) + e.deltaY + e.deltaX); return; }
     const now = Date.now();
-    if (Math.abs(e.deltaY) < 12 || now < wheelLock) return;
+    if (Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)) < 12 || now < wheelLock) return;
     wheelLock = now + 650;
-    go(e.deltaY > 0 ? 1 : -1);
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    go(d > 0 ? 1 : -1);
   }, { passive: false });
 
   // 터치 · 포인터 스와이프 (손가락을 따라 움직이다가 놓으면 넘김)
   let startY = null, startT = 0, dy = 0;
   gallery.addEventListener('pointerdown', (e) => {
-    if (busy || e.target.closest('button')) return;
-    startY = e.clientY; startT = Date.now(); dy = 0;
+    if (busy || e.target.closest('button, .gallery-strip')) return;
+    startY = horiz ? e.clientX : e.clientY; startT = Date.now(); dy = 0;
     try { gallery.setPointerCapture(e.pointerId); } catch (_) {}
   });
   gallery.addEventListener('pointermove', (e) => {
     if (startY === null) return;
-    dy = e.clientY - startY;
+    dy = (horiz ? e.clientX : e.clientY) - startY;
     setY(n === 1 ? dy * 0.3 : dy, false);
   });
   const end = () => {
     if (startY === null) return;
     const fast = Math.abs(dy) / Math.max(1, Date.now() - startT) > 0.5;
     startY = null;
-    if (Math.abs(dy) > gallery.clientHeight * 0.18 || (fast && Math.abs(dy) > 30)) {
-      go(dy < 0 ? 1 : -1);      // 위로 밀면 다음, 아래로 밀면 이전
+    if (Math.abs(dy) > span() * 0.18 || (fast && Math.abs(dy) > 30)) {
+      go(dy < 0 ? 1 : -1);      // 위(왼쪽)로 밀면 다음, 아래(오른쪽)로 밀면 이전
     } else {
       setY(0, true);            // 조금만 움직였으면 제자리로
     }
