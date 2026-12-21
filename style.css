@@ -860,9 +860,10 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글
 .work-head .role { font-weight: 400; }   /* 2026-12-22: 700으로 굵게 했다가 사용자 요청으로 되돌림 */
 .work-head h1 { font-weight: 400; }      /* 2026-12-22: 800 → 다시 400 */
 @media (max-width: 560px) {
-  .work-head h1 { font-size: 21px; }          /* 제목 */
-  .work-head .role { font-size: 15px; margin-bottom: 20px; }   /* 역할 */
-  .work-head .meta { font-size: 12.5px; }
+  /* 2026-12-22: 웹 비율(역할 18.2 : 제목 27.4 : 노트 13.5 : 시놉 12.5 : 연출 14)을 0.8배로 그대로 */
+  .work-head h1 { font-size: 22px; }          /* 제목 27.4 × 0.8 */
+  .work-head .role { font-size: 14.6px; margin-bottom: 22px; }   /* 역할 18.2 × 0.8, 간격 28 × 0.8 */
+  .work-head .meta { font-size: 11.2px; }     /* 연출 14 × 0.8 */
   .work-head .note { font-size: 12px; line-height: 1.85; }          /* 디자인 노트 */
   .work-head .note.synopsis { font-size: 11.5px; line-height: 1.65; }   /* 시놉시스 */
 }
@@ -870,7 +871,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글
 /* 영어 모드 작품 제목: 영문 글자가 한글보다 크게 보여서 한글 제목과 비슷한 느낌으로 줄임 (2026-12-22) */
 html.lang-en .work-head h1 { font-size: clamp(16px, 2.7vw, 23px); line-height: 1.3; }
 @media (max-width: 560px) {
-  html.lang-en .work-head h1 { font-size: 17px; }
+  html.lang-en .work-head h1 { font-size: 18px; }   /* 웹 영어 제목 23 × 0.8 */
 }
 
 /* 글씨체 통일 (2026-12-22): 폰에서 나눔명조가 조각조각 늦게 받아지는 동안 다른 글씨체가 섞여 보이던 문제
@@ -888,3 +889,5 @@ br.m-only { display: none; }
 .work-nav a.next { text-align: right; }
 /* 모바일 작품 제목: 한 줄에 들어가도록 글씨를 줄임 (script.js fitTitle) — 강제 줄바꿈(br.m-only)은 유지 */
 @media (max-width: 560px) { .work-head h1.fit1 { white-space: nowrap; } }
+/* 작품 제목 꺾쇠 < > : 웹에서는 숨김 (2026-12-22) */
+@media (min-width: 561px) { .work-head h1 .tbr { display: none; } }
