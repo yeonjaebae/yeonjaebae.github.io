@@ -400,3 +400,27 @@ if (qr && qrBtn) {
     } catch (_) {}
   });
 }
+
+// 모바일: 디자인 노트·시놉시스를 웹과 같은 줄바꿈으로 — 가장 긴 줄이 화면에 들어올 때까지 글씨 크기를 줄임 (2026-12-22)
+//   시작 크기 = 웹 크기의 0.8배, 필요하면 더 작게
+(function () {
+  const notes = [...document.querySelectorAll('.work-head .note')];
+  if (!notes.length) return;
+  const fit = () => {
+    const mobile = window.matchMedia('(max-width: 560px)').matches;
+    notes.forEach((n) => {
+      n.style.fontSize = '';
+      if (!mobile) return;
+      const web = n.classList.contains('synopsis') ? 12.5 : 13.5;   // 웹 글씨 크기(px)
+      let size = web * 0.8;
+      n.style.fontSize = size + 'px';
+      while (n.scrollWidth > n.clientWidth + 1 && size > 7) {
+        size -= 0.25;
+        n.style.fontSize = size + 'px';
+      }
+    });
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 100); });
+})();

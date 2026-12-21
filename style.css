@@ -851,9 +851,8 @@ html.lang-en .work-head .note .en { display: block; }
    → 폰에서는 강제 줄바꿈을 풀고, 줄 길이가 고르게 나뉘도록 (문단 사이 간격은 그대로) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글씨를 임의로 키우지 않게 */
 @media (max-width: 560px) {
-  .work-head .note br:not(.keep) { display: none; }   /* br.keep = 모바일에서도 유지할 줄바꿈 (노트 줄 앞 |) */
-  .work-head .note p { text-wrap: balance; }
-  .work-head .note { max-width: 100%; padding: 0 6px; }
+  /* 2026-12-22 개정: 웹과 같은 줄바꿈 유지 — 줄을 접지 않고(nowrap), 글씨를 웹의 0.8배 이하로 줄여 화면에 맞춤 (script.js fitNotes) */
+  .work-head .note { max-width: 100%; padding: 0 4px; white-space: nowrap; }
 }
 
 /* 글씨 위계 (2026-12-22): 디자인 노트·시놉시스 < 참여 역할 < 작품 제목 — 크기로만 (굵기는 모두 400, 굵게 한 것은 되돌림) */
@@ -880,3 +879,4 @@ html.lang-en .work-head h1 { font-size: clamp(16px, 2.7vw, 23px); line-height: 1
 body, h1, h2, h3, p, a, span, li, button, figure, figcaption, nav, .note, .credits, .meta, .role {
   font-family: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
 }
+.work-head h1 { word-break: keep-all; }   /* 긴 제목이 단어 중간에서 끊기지 않게 (2026-12-22) */
