@@ -428,7 +428,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 
 .back:hover { color: var(--ink); }
 
-.work-head { margin: 32px 0 63px; text-align: center; }   /* 2026-12-08: 제목 정중앙 / 2026-12-21: 첫 사진까지 28 → 84 → 63px (0.75배) */
+.work-head { margin: 32px 0 38px; text-align: center; }   /* 2026-12-08: 제목 정중앙 / 첫 사진까지 28 → 84 → 63 → 38px (2026-12-22: 0.6배) */
 
 .work-head .label {
   margin: 0 0 8px;
@@ -445,8 +445,8 @@ html.lang-en .lang-switch [data-lang="en"] {
 }
 
 .work-head .role {   /* 제목 위 참여 포지션 (2026-12-08: 2배 크기·검은 글씨, 제목과 간격 넓게) */
-  margin: 72px 0 0;   /* 2026-12-08: 22 → 36 → 72px / 2026-12-21: 제목·연출 아래로 이동 (간격 72px 유지) */
-  font-size: 20.2px;   /* 2026-12-08: 28 → 22.4 → 20.2px (0.9배) */
+  margin: 0 0 14px;   /* 2026-12-08: 22 → 36 → 72px (제목 위). 2026-12-21: 72 → 56 → 28px. 2026-12-22: 14px */
+  font-size: 18.2px;   /* 2026-12-08: 28 → 22.4 → 20.2px. 2026-12-21: 0.9배 → 18.2px */
   color: var(--ink);
 }
 
@@ -468,7 +468,7 @@ html.lang-en .lang-switch [data-lang="en"] {
 .shot {
   margin: 0;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 0;   /* 2026-12-22: 둥근 모서리 없앰 */
   background: var(--line);
   cursor: zoom-in;
 }
@@ -802,3 +802,40 @@ html.lang-en .menu-sub .menu-br-ko { display: none; }
 /* 큰 화면에서 썸네일이 너무 커 보이지 않게: 그리드 폭을 살짝 줄여 가운데로 (2026-12-11)
    창 절반(≈960px)일 때 크기(≈300px)와 비슷하게 — 헤더·메뉴 폭은 그대로 */
 .thumbs, .cards { max-width: 860px; margin-left: auto; margin-right: auto; }
+
+/* 투명 간격이 있는 합본 사진 (2026-12-22): 회색 바탕·둥근 모서리 없이 페이지 배경이 비치게 */
+.shot.clear { background: transparent; border-radius: 0; }
+
+/* 작품 디자인 노트 (2026-12-22): 제목 아래, 가운데 정렬 */
+.work-head .note {
+  max-width: 34em;
+  margin: 40px auto 0;
+  font-size: 13.5px;      /* 2026-12-22: 14.5 → 13.5px */
+  line-height: 1.95;
+  color: var(--ink);
+  opacity: .9;            /* 2026-12-22: 0.9배 흐리게 */
+  font-style: italic;     /* 2026-12-22: 기울임 */
+  word-break: keep-all;
+}
+.work-head .note p { margin: 0; }
+.work-head .note p + p { margin-top: 1.3em; }
+.work-head .note .en { display: none; }
+html.lang-en .work-head .note .ko { display: none; }
+html.lang-en .work-head .note .en { display: block; }
+
+/* 작품 크레딧 (2026-12-22): 마지막 사진 아래 오른쪽 — < 제목 > / 연출 / 공연장소(연도) */
+.credits {
+  margin: 12px 0 0;         /* 2026-12-22: 마지막 사진과 간격 28 → 6 → 12px */
+  text-align: right;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink);        /* 2026-12-22: 세 줄 모두 제목과 같은 색 */
+}
+.credits p { margin: 0; }
+.credits .ct { font-size: 16px; }   /* 2026-12-22: 크레딧 제목만 크게 (13.5 → 15 → 16px), 연도는 13.5px 그대로 */
+.credits p:first-child { margin-bottom: 4px; }   /* 2026-12-22: 연출·장소를 제목에서 아주 살짝 띄움 */
+
+/* 첫 이미지(꼴라주) 아래 간격 = 디자인 노트↔첫 이미지 간격(38px)과 같게 (2026-12-22) — 그리드 간격 24px + 14px */
+.shot.lead { margin-bottom: 14px; }
+/* 흰 바탕 스케치 등에 옅은 회색 테두리 (2026-12-22) */
+.shot.framed { box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); }
