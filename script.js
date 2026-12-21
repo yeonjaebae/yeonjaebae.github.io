@@ -424,3 +424,20 @@ if (qr && qrBtn) {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 100); });
 })();
+
+// 모바일 작품 제목: 한 줄(또는 정해 둔 줄바꿈)로 보이게 글씨를 줄임, 최소 15px — 그래도 넘치면 원래대로 접힘 (2026-12-22)
+(function () {
+  const h = document.querySelector('.work-head h1');
+  if (!h) return;
+  const fit = () => {
+    h.classList.remove('fit1'); h.style.fontSize = '';
+    if (!window.matchMedia('(max-width: 560px)').matches) return;
+    h.classList.add('fit1');
+    let size = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollWidth > h.clientWidth + 1 && size > 15) { size -= 0.5; h.style.fontSize = size + 'px'; }
+    if (h.scrollWidth > h.clientWidth + 1) { h.classList.remove('fit1'); h.style.fontSize = ''; }
+  };
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 100); });
+})();
