@@ -845,3 +845,13 @@ html.lang-en .work-head .note .en { display: block; }
 .work-head .note .note-label { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; color: var(--muted); }
 .work-head .note .note-label + p { margin-top: 0; }
 
+
+/* 모바일: 디자인 노트·시놉시스 (2026-12-22)
+   웹에서 정한 줄바꿈(<br>)이 좁은 화면 자동 줄바꿈과 겹쳐 한두 단어만 남는 줄이 생김
+   → 폰에서는 강제 줄바꿈을 풀고, 줄 길이가 고르게 나뉘도록 (문단 사이 간격은 그대로) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS가 글씨를 임의로 키우지 않게 */
+@media (max-width: 560px) {
+  .work-head .note br { display: none; }
+  .work-head .note p { text-wrap: balance; }
+  .work-head .note { max-width: 100%; padding: 0 6px; }
+}
