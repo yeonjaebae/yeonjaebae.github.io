@@ -915,3 +915,12 @@ html { scrollbar-gutter: stable; }
   :root:not([data-theme="light"]) .card .thumb.paper,
   :root:not([data-theme="light"]) .thumbs .thumb.paper { box-shadow: 0 0 0 1px var(--line); }
 }
+
+/* 라이트박스 하단 바: 딱딱 떨어지는 움직임 (2026-12-22)
+   - 선택된 칸에만 있던 좌우 여백(16px)이 바뀔 때마다 줄 전체가 순간 밀려 정신없었음 → 모든 칸 간격을 같게
+   - 확대는 1.3배, 짧게(0.18초) / 루프 바꿔치기 순간은 애니메이션 끔(.no-anim) */
+.gallery-strip { gap: 20px; scroll-behavior: auto; }
+.gallery .gallery-thumb { transition: opacity .18s ease-out, filter .18s ease-out, transform .18s ease-out, box-shadow .18s ease-out; }
+.gallery .gallery-thumb.active { transform: scale(1.3); margin: 0; }
+.gallery-strip.no-anim .gallery-thumb { transition: none !important; }
+@media (hover: none) { .gallery-strip { gap: 16px; } }

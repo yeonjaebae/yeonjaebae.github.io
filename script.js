@@ -131,19 +131,26 @@ if (gallery) {
     if (pos >= n && pos < 2 * n) return;
     const mid = (pos % n) + n;
     const before = center(thumbs[pos]);
+    strip.classList.add('no-anim');   // 바꿔치기할 때 확대/축소 애니메이션이 보이지 않게 (2026-12-22)
     thumbs[pos].classList.remove('active'); thumbs[mid].classList.add('active');
     strip.scrollLeft += center(thumbs[mid]) - before;
+    void strip.offsetWidth; strip.classList.remove('no-anim');
     stripTarget = strip.scrollLeft;
     pos = mid;
   };
-  const glide = () => {
-    const cur = strip.scrollLeft, d = stripTarget - cur;
-    if (Math.abs(d) < 1) { strip.scrollLeft = stripTarget; stripRAF = 0; recenter(); return; }
-    strip.scrollLeft = cur + Math.sign(d) * Math.max(1, Math.abs(d) * 0.14);   // 픽셀 반올림으로 멈추지 않게 최소 1px
+  // 2026-12-22: 딱딱 떨어지게 — 정해진 짧은 시간(0.22초) 안에 목표까지 이동하고 끝 (웹·모바일 같은 속도)
+  let gFrom = 0, gStart = 0;
+  const G_MS = 220;
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const glide = (now) => {
+    const t = Math.min(1, (now - gStart) / G_MS);
+    strip.scrollLeft = gFrom + (stripTarget - gFrom) * ease(t);
+    if (t >= 1) { strip.scrollLeft = stripTarget; stripRAF = 0; recenter(); return; }
     stripRAF = requestAnimationFrame(glide);
   };
   const glideTo = (x) => {
-    stripTarget = Math.max(0, Math.min(stripMax(), x));
+    stripTarget = Math.round(Math.max(0, Math.min(stripMax(), x)));
+    gFrom = strip.scrollLeft; gStart = performance.now();
     if (!stripRAF) stripRAF = requestAnimationFrame(glide);
   };
   if (strip) strip.addEventListener('scroll', () => { if (!stripRAF) stripTarget = strip.scrollLeft; }, { passive: true });
