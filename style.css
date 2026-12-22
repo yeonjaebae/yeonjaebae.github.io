@@ -891,3 +891,27 @@ br.m-only { display: none; }
 @media (max-width: 560px) { .work-head h1.fit1 { white-space: nowrap; } }
 /* 작품 제목 꺾쇠 < > : 웹에서는 숨김 (2026-12-22) */
 @media (min-width: 561px) { .work-head h1 .tbr { display: none; } }
+
+/* 홈 썸네일 크기 = 공연/영화 페이지 썸네일 크기 (2026-12-22)
+   공연/영화: 860px 안 3칸, 간격 28px → 한 칸 268px. 홈은 간격 12px이라 칸이 더 컸음 → 폭을 줄여 같은 268px로.
+   모바일: 공연/영화 간격 16px, 홈 8px → 홈 폭을 8px 줄여 같은 칸 크기로 */
+.thumbs, .cards { max-width: min(828px, calc(100% - 32px)); }   /* 창 폭이 860보다 좁을 때도 같은 크기 */
+@media (max-width: 720px) { .thumbs, .cards { max-width: calc(100% - 8px); } }
+/* 공연/영화 썸네일 간격 = 홈 간격 (2026-12-22): 28px → 12px, 모바일 16px → 8px. 칸 크기는 그대로 */
+.cards { gap: 12px; }
+@media (max-width: 720px) { .cards { gap: 8px; } }
+
+/* 공연/영화 ↔ 홈 이동 시 썸네일 위치가 살짝 튀는 현상 수정 (2026-12-22)
+   1) 공연/영화 섹션 위 여백 8px 때문에 홈보다 8px 아래 → 위 여백 0
+   2) 페이지 길이에 따라 스크롤바가 생겼다 없어지며 가로로 밀림 → 스크롤바 자리 항상 확보 */
+.category { padding-top: 0; }
+html { scrollbar-gutter: stable; }
+
+/* 홈 ↔ 공연/영화 썸네일 '그림 크기'까지 완전히 통일 (2026-12-22)
+   공연/영화 칸에만 투명 1px 테두리가 있어 그림이 2px 작았음(266 vs 268) → 테두리 없앰.
+   다크 모드 얇은 선은 크기에 영향 없는 box-shadow로, 홈·공연/영화 똑같이 */
+.card .thumb, .card .thumb.paper { border: 0; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card .thumb.paper,
+  :root:not([data-theme="light"]) .thumbs .thumb.paper { box-shadow: 0 0 0 1px var(--line); }
+}
