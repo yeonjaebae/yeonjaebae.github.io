@@ -970,3 +970,7 @@ html, body { overflow-anchor: none; }
 /* 덜미 고르는 페이지 썸네일 글씨 조금 작게 (2026-12-22): 18 → 15px, 모바일 14.6 → 12.5px */
 .thumb-title.group-label { font-size: 15px; }
 @media (max-width: 720px) { .thumb-title.group-label { font-size: 12.5px; } }
+/* 하단 이전/다음 링크의 덜미 연도·국가 (2026-12-22): 제목 아래 줄, 조금 작게 */
+.work-nav .nav-sub { display: block; margin-top: 4px; font-size: .82em; }
+.work-nav a:not(.next) .nav-sub { padding-left: 1.35em; }   /* ← 화살표 다음 제목 시작에 맞춤 */
+.work-nav a.next .nav-sub { padding-right: 1.35em; }        /* → 화살표 앞 제목 끝에 맞춤 */
