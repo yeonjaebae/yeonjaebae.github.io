@@ -245,6 +245,8 @@ if (menu) {
   const expand = (px) => {
     header.style.setProperty('--menu-reserve', `${px}px`);
     header.classList.add('menu-active');
+    // 2026-12-22: 페이지 위쪽에서 조금 내려온 상태면 제목 줄이 썸네일을 가림 → 맨 위로 부드럽게 올려 썸네일이 밀려 보이게
+    if (window.scrollY > 0 && window.scrollY < 240) window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const collapse = () => header.classList.remove('menu-active');
 
