@@ -985,3 +985,11 @@ html, body { overflow-anchor: none; }
 @media (max-width: 560px) { .work-head h1 .tyear { font-size: 11px; } }
 /* 2026-12-24: 연도·나라를 부제에 더 가깝게 (위로 이동) */
 .work-head h1 .tyear { margin-top: 0; vertical-align: top; position: relative; top: 0.05em; }
+/* 2026-12-24: 헤더 이름 손글씨 1.5배 → 너무 커서 1.2배 (한 103→123.6px, 영 137→164.4px), 이름 칸 높이 30→36px */
+.site-header .name .hw-name { width: 123.6px; height: auto; }
+.site-header .name .hw-name_en { width: 164.4px; height: auto; }
+.site-header .name,
+html.lang-en .site-header .name { height: 36px; }
+/* 2026-12-24: 이름 ↔ 프로젝트·QR·한영 줄 간격 조금 더 (웹 18→26px, 모바일 14→20px) */
+.site-header { row-gap: 26px; }
+@media (max-width: 560px) { .site-header { row-gap: 20px; } }
