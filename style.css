@@ -974,3 +974,14 @@ html, body { overflow-anchor: none; }
 .work-nav .nav-sub { display: block; margin-top: 4px; font-size: .82em; }
 .work-nav a:not(.next) .nav-sub { padding-left: 1.35em; }   /* ← 화살표 다음 제목 시작에 맞춤 */
 .work-nav a.next .nav-sub { padding-right: 1.35em; }        /* → 화살표 앞 제목 끝에 맞춤 */
+
+/* 2026-12-24: 덜미 제목 — 덜미Ⅱ 아래 줄에 부제를 작게 (콜론 없음) */
+.work-head h1 .tsub { display: inline-block; font-size: 0.68em; margin-top: 0.35em; }
+/* 2026-12-24: 부제 = 역할 글씨 크기와 같게 (웹 18.2px / 모바일 14.6px) */
+.work-head h1 .tsub { font-size: 18.2px; }
+@media (max-width: 560px) { .work-head h1 .tsub { font-size: 14.6px; } }
+/* 2026-12-24: 덜미 부제 아래 연도·나라 (작고 흐리게) — 같은 날 사용자 요청으로 삭제(HTML에서 뺌, 아래 규칙은 안 쓰임) */
+.work-head h1 .tyear { display: inline-block; margin-top: 0.6em; font-size: 13.5px; color: var(--ink); opacity: .45; }
+@media (max-width: 560px) { .work-head h1 .tyear { font-size: 11px; } }
+/* 2026-12-24: 연도·나라를 부제에 더 가깝게 (위로 이동) */
+.work-head h1 .tyear { margin-top: 0; vertical-align: top; position: relative; top: 0.05em; }
