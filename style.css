@@ -1000,3 +1000,14 @@ html.lang-en .site-header .name { height: 36px; }
   .site-header .name, html.lang-en .site-header .name { height: 33px; }
   .site-header { row-gap: 26px; }
 }
+/* 2026-12-24: 이름 한 번 더 0.92배 (웹 한 113.7/영 151.3px·칸 33px, 모바일 한 104.2/영 138.6px·칸 30px)
+   + 정중앙 보정: 글자용 padding-left(0.18em)가 손글씨 이미지를 오른쪽으로 약 1.6px 밀고 있었음 → 0 */
+.site-header .name, html.lang-en .site-header .name { padding-left: 0; letter-spacing: 0; }
+.site-header .name .hw-name { width: 113.7px; }
+.site-header .name .hw-name_en { width: 151.3px; }
+.site-header .name, html.lang-en .site-header .name { height: 33px; }
+@media (max-width: 560px) {
+  .site-header .name .hw-name { width: 104.2px; }
+  .site-header .name .hw-name_en { width: 138.6px; }
+  .site-header .name, html.lang-en .site-header .name { height: 30px; }
+}
