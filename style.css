@@ -993,3 +993,10 @@ html.lang-en .site-header .name { height: 36px; }
 /* 2026-12-24: 이름 ↔ 프로젝트·QR·한영 줄 간격 조금 더 (웹 18→26px, 모바일 14→20px) */
 .site-header { row-gap: 26px; }
 @media (max-width: 560px) { .site-header { row-gap: 20px; } }
+/* 2026-12-24: 모바일만 이름 1.2배 → 1.1배 (한 113.3/영 150.7px, 칸 33px), 이름↔메뉴 줄 간격 20 → 26px */
+@media (max-width: 560px) {
+  .site-header .name .hw-name { width: 113.3px; }
+  .site-header .name .hw-name_en { width: 150.7px; }
+  .site-header .name, html.lang-en .site-header .name { height: 33px; }
+  .site-header { row-gap: 26px; }
+}
